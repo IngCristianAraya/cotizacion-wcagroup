@@ -1,8 +1,12 @@
+'use client';
+
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { Phone, MessageCircle, Star } from 'lucide-react'
+import { useDeviceDetect } from '@/hooks/useDeviceDetect'
 
 export default function CtaSection() {
+  const { isMobile } = useDeviceDetect();
   return (
     <section className="py-20 bg-gradient-to-br from-blue-600 to-blue-800 text-white">
       <div className="max-w-4xl mx-auto px-4 text-center">
@@ -39,13 +43,15 @@ export default function CtaSection() {
         </Card>
 
         <div className="space-y-6">
-          <Button 
-            size="lg"
-            className="bg-yellow-400 hover:bg-yellow-500 text-blue-900 text-xl px-12 py-6 rounded-full font-bold transition-all duration-300 hover:scale-105 shadow-2xl"
+          <a 
+            href={`${isMobile ? 'https://wa.me/51901426737' : 'https://web.whatsapp.com/send?phone=51901426737'}&text=${encodeURIComponent('¡Hola! Estoy interesado en agendar una llamada gratuita para conocer más sobre tus servicios de desarrollo.')}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center justify-center bg-yellow-400 hover:bg-yellow-500 text-blue-900 text-xl px-12 py-6 rounded-full font-bold transition-all duration-300 hover:scale-105 shadow-2xl"
           >
             <Phone className="mr-3 h-6 w-6" />
             Agendar llamada gratuita
-          </Button>
+          </a>
 
           <p className="text-blue-200 text-sm max-w-2xl mx-auto">
             <strong>Sin compromiso.</strong> Te explico todo el proceso, revisamos tus necesidades específicas 
@@ -55,7 +61,7 @@ export default function CtaSection() {
 
         <div className="mt-16 pt-8 border-t border-white/20">
           <p className="text-blue-200 text-sm">
-            💼 Desarrollador freelance especializado en sistemas logísticos • 
+            💼 <a href="https://mi-portafolio-one-vert.vercel.app/" target="_blank" rel="noopener noreferrer" className="text-white hover:underline font-medium">Desarrollador freelance</a> especializado en sistemas logísticos • 
             🚀 +5 años de experiencia • 
             ⭐ 100% de clientes satisfechos
           </p>

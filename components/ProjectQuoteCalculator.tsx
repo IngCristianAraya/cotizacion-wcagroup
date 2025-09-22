@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Checkbox } from '@/components/ui/checkbox'
+import { useDeviceDetect } from '@/hooks/useDeviceDetect'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { Calculator, Clock, DollarSign } from 'lucide-react'
@@ -50,6 +51,7 @@ const features: Feature[] = [
 ];
 
 export default function ProjectQuoteCalculator() {
+  const { isMobile } = useDeviceDetect();
   // Inicializar con el feature obligatorio ya seleccionado
   const [selectedFeatures, setSelectedFeatures] = useState<string[]>(() => {
     const requiredFeature = features.find(f => f.required);
@@ -190,16 +192,19 @@ export default function ProjectQuoteCalculator() {
                   asChild
                 >
                   <a 
-                    href={`https://wa.me/51901426737?text=${encodeURIComponent(
-                      `¡Hola! Estoy interesado en cotizar un proyecto con las siguientes características:%0A%0A` +
-                      `Funcionalidades seleccionadas:%0A` +
+                    href={`${isMobile ? 'https://wa.me/51901426737' : 'https://web.whatsapp.com/send?phone=51901426737'}&text=${encodeURIComponent(
+                      `*¡Hola!* 👋\n\n` +
+                      `*Solicitud de cotización de proyecto*\n\n` +
+                      `*Funcionalidades seleccionadas:*\n` +
                       selectedFeatures.map(id => {
                         const feature = features.find(f => f.id === id);
-                        return `• ${feature?.name} ($${feature?.price.toLocaleString('en-US')} USD)`;
-                      }).join('%0A') +
-                      `%0A%0APrecio total estimado: $${totalPrice.toLocaleString('en-US')} USD%0A` +
-                      `Tiempo estimado: ${estimatedWeeks} semana${estimatedWeeks !== 1 ? 's' : ''}%0A%0A` +
-                      `Por favor, contáctame para más información.`
+                        return `• *${feature?.name}* - $${feature?.price.toLocaleString('en-US')} USD`;
+                      }).join('\n') +
+                      `\n\n` +
+                      `*Resumen de la cotización*\n` +
+                      `💰 *Precio total estimado:* $${totalPrice.toLocaleString('en-US')} USD\n` +
+                      `⏱ *Tiempo estimado:* ${estimatedWeeks} semana${estimatedWeeks !== 1 ? 's' : ''}\n\n` +
+                      `_Por favor, contáctame para más información y coordinar los siguientes pasos._`
                     )}`}
                     target="_blank"
                     rel="noopener noreferrer"

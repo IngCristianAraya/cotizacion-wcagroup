@@ -192,7 +192,7 @@ export default function ProjectQuoteCalculator() {
                   asChild
                 >
                   <a 
-                    href={`${isMobile ? 'https://wa.me/51901426737' : 'https://web.whatsapp.com/send?phone=51901426737'}&text=${encodeURIComponent(
+                    href={`${isMobile ? 'https://wa.me/51901426737' : 'https://web.whatsapp.com/send?phone=+51901426737'}&text=${encodeURIComponent(
                       `*¡Hola!* 👋%0A%0A` +
                       `*Solicitud de cotización de proyecto*%0A%0A` +
                       `*Funcionalidades seleccionadas:*%0A` +

@@ -44,7 +44,7 @@ export default function CtaSection() {
 
         <div className="space-y-6">
           <a 
-            href={`${isMobile ? 'https://wa.me/51901426737' : 'https://web.whatsapp.com/send?phone=51901426737'}&text=${encodeURIComponent('¡Hola!%0A%0AEstoy interesado en agendar una llamada gratuita para conocer más sobre tus servicios de desarrollo.')}`}
+            href={`${isMobile ? 'https://wa.me/51901426737' : 'https://web.whatsapp.com/send?phone=+51901426737'}&text=${encodeURIComponent('¡Hola!%0A%0AEstoy interesado en agendar una llamada gratuita para conocer más sobre tus servicios de desarrollo.')}`}
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex items-center justify-center bg-yellow-400 hover:bg-yellow-500 text-blue-900 text-xl px-12 py-6 rounded-full font-bold transition-all duration-300 hover:scale-105 shadow-2xl"

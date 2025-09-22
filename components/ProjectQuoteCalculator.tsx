@@ -193,17 +193,17 @@ export default function ProjectQuoteCalculator() {
                 >
                   <a 
                     href={`${isMobile ? 'https://wa.me/51901426737' : 'https://web.whatsapp.com/send?phone=51901426737'}&text=${encodeURIComponent(
-                      `*¡Hola!* 👋\n\n` +
-                      `*Solicitud de cotización de proyecto*\n\n` +
-                      `*Funcionalidades seleccionadas:*\n` +
+                      `*¡Hola!* 👋%0A%0A` +
+                      `*Solicitud de cotización de proyecto*%0A%0A` +
+                      `*Funcionalidades seleccionadas:*%0A` +
                       selectedFeatures.map(id => {
                         const feature = features.find(f => f.id === id);
                         return `• *${feature?.name}* - $${feature?.price.toLocaleString('en-US')} USD`;
-                      }).join('\n') +
-                      `\n\n` +
-                      `*Resumen de la cotización*\n` +
-                      `💰 *Precio total estimado:* $${totalPrice.toLocaleString('en-US')} USD\n` +
-                      `⏱ *Tiempo estimado:* ${estimatedWeeks} semana${estimatedWeeks !== 1 ? 's' : ''}\n\n` +
+                      }).join('%0A') +
+                      `%0A%0A` +
+                      `*Resumen de la cotización*%0A` +
+                      `💰 *Precio total estimado:* $${totalPrice.toLocaleString('en-US')} USD%0A` +
+                      `⏱ *Tiempo estimado:* ${estimatedWeeks} semana${estimatedWeeks !== 1 ? 's' : ''}%0A%0A` +
                       `_Por favor, contáctame para más información y coordinar los siguientes pasos._`
                     )}`}
                     target="_blank"

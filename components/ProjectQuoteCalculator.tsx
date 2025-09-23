@@ -2,51 +2,109 @@
 
 import { useState } from 'react'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import { Checkbox } from '@/components/ui/checkbox'
 import { useDeviceDetect } from '@/hooks/useDeviceDetect'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
-import { Calculator, Clock, DollarSign } from 'lucide-react'
+import { 
+  Calculator, 
+  Clock, 
+  DollarSign, 
+  CheckCircle, 
+  ShieldCheck, 
+  TrendingUp, 
+  MapPin, 
+  FileText, 
+  LayoutDashboard, 
+  MessageSquare 
+} from 'lucide-react';
+import { FeatureCheckbox } from './FeatureCheckbox';
 
 interface Feature {
   id: string;
   name: string;
   price: number;
   required?: boolean;
+  recommended?: boolean;
   description: string;
+  category: 'sistema' | 'web' | 'comunicacion' | 'marketing' | 'analitica';
+  requires?: string[];
 }
 
 const features: Feature[] = [
   {
     id: 'tracking',
-    name: 'Sistema de Tracking',
-    price: 1800,
+    name: 'Sistema de Tracking Avanzado',
+    price: 2500,
     required: true,
-    description: 'Seguimiento en tiempo real, timeline y mapa interactivo'
+    description: 'Seguimiento en tiempo real con mapa interactivo, historial de rutas y notificaciones de estado',
+    category: 'sistema'
   },
   {
     id: 'quoter',
-    name: 'Cotizador interactivo',
-    price: 1200,
-    description: 'Calculadora automática de precios para tus servicios'
+    name: 'Cotizador Interactivo',
+    price: 1800,
+    description: 'Sistema de cotizaciones personalizado con generación de PDF y envío automático por correo',
+    category: 'sistema'
   },
   {
     id: 'landing',
-    name: 'Landing page corporativa',
-    price: 800,
-    description: 'Página de ventas profesional y optimizada para conversión'
+    name: 'Landing Page Corporativa',
+    price: 1200,
+    description: 'Diseño profesional, optimizado para conversiones y con integración de formularios de contacto',
+    category: 'web'
   },
   {
     id: 'admin',
-    name: 'Panel de administración',
-    price: 1000,
-    description: 'Dashboard completo para gestionar órdenes y clientes'
+    name: 'Panel de Administración',
+    price: 3000,
+    description: 'Dashboard completo con gestión de usuarios, reportes personalizados y análisis de datos',
+    category: 'sistema'
   },
   {
     id: 'whatsapp',
     name: 'Notificaciones por WhatsApp',
-    price: 700,
-    description: 'Automatización de mensajes y updates por WhatsApp'
+    price: 1000,
+    description: 'Integración con WhatsApp Business para notificaciones automáticas y atención al cliente',
+    category: 'comunicacion'
+  },
+  // Módulos de Marketing Digital
+  {
+    id: 'marketing_basico',
+    name: 'Plan de Marketing Básico',
+    price: 800,
+    description: 'Estrategia de marketing digital básica con Facebook Ads y Google Ads',
+    category: 'marketing',
+    recommended: true
+  },
+  {
+    id: 'facebook_pixel',
+    name: 'Implementación Facebook Pixel',
+    price: 400,
+    description: 'Configuración y seguimiento de conversiones con Facebook Pixel',
+    category: 'marketing',
+    requires: ['marketing_basico']
+  },
+  {
+    id: 'google_analytics',
+    name: 'Google Analytics 4',
+    price: 300,
+    description: 'Configuración básica de GA4 con seguimiento de eventos principales',
+    category: 'analitica',
+    recommended: true
+  },
+  {
+    id: 'seo_basico',
+    name: 'SEO Básico',
+    price: 500,
+    description: 'Optimización básica para motores de búsqueda (meta tags, sitemap, velocidad)',
+    category: 'marketing'
+  },
+  {
+    id: 'email_marketing',
+    name: 'Email Marketing',
+    price: 600,
+    description: 'Configuración de campañas básicas de email marketing',
+    category: 'marketing'
   }
 ];
 
@@ -54,27 +112,46 @@ export default function ProjectQuoteCalculator() {
   const { isMobile } = useDeviceDetect();
   // Inicializar con el feature obligatorio ya seleccionado
   const [selectedFeatures, setSelectedFeatures] = useState<string[]>(() => {
-    const requiredFeature = features.find(f => f.required);
-    return requiredFeature ? [requiredFeature.id] : [];
+    const requiredFeatures = features
+      .filter(f => f.required || f.recommended)
+      .map(f => f.id);
+    return requiredFeatures.length > 0 ? requiredFeatures : [];
   });
 
   const toggleFeature = (featureId: string) => {
     const feature = features.find(f => f.id === featureId);
     if (!feature) return;
     
-    // Si es requerido, no hacer nada
     if (feature.required) return;
     
     setSelectedFeatures(prev => {
       // Si ya está seleccionado, lo quitamos
       if (prev.includes(featureId)) {
-        return prev.filter(id => id !== featureId);
+        // Verificar si hay características que dependan de esta
+        const dependentFeatures = features
+          .filter(f => f.requires?.includes(featureId))
+          .map(f => f.id);
+        
+        // Quitamos la característica y sus dependencias
+        return prev.filter(id => id !== featureId && !dependentFeatures.includes(id));
       }
-      // Si no está seleccionado, lo añadimos
-      return [...prev, featureId];
+      
+      // Si no está seleccionado, la agregamos junto con sus dependencias requeridas
+      const newFeatures = [...prev, featureId];
+      
+      // Agregar dependencias requeridas
+      if (feature.requires) {
+        feature.requires.forEach(reqId => {
+          if (!newFeatures.includes(reqId)) {
+            newFeatures.push(reqId);
+          }
+        });
+      }
+      
+      return newFeatures;
     });
   };
-  
+
   // Para depuración
   console.log('Features seleccionados:', selectedFeatures);
 
@@ -88,10 +165,37 @@ export default function ProjectQuoteCalculator() {
   };
 
   const calculateWeeks = () => {
-    const baseWeeks = 3;
-    const additionalFeatures = selectedFeatures.length - 1; // Excluding required tracking
-    const extraWeeks = Math.ceil(additionalFeatures / 2);
-    return baseWeeks + extraWeeks;
+    // Tiempo base para configuración inicial y planificación
+    const baseWeeks = 2;
+    
+    // Tiempo por característica (en semanas)
+    const featureWeeks: Record<string, number> = {
+      // Sistema
+      tracking: 4,    // Sistema complejo que requiere integración con mapas
+      quoter: 2,      // Lógica de negocio compleja
+      admin: 3,       // Panel complejo con múltiples vistas
+      
+      // Web
+      landing: 1,     // Página informativa
+      
+      // Comunicación
+      whatsapp: 1.5,  // Integración con API de WhatsApp
+      
+      // Marketing
+      marketing_basico: 2,  // Estrategia y configuración inicial
+      facebook_pixel: 0.5,  // Configuración de píxel
+      google_analytics: 0.5,// Configuración de analítica
+      seo_basico: 1,       // Optimización básica
+      email_marketing: 1.5  // Configuración de automatizaciones
+    };
+
+    // Sumar semanas según características seleccionadas
+    const totalWeeks = selectedFeatures.reduce((weeks, featureId) => {
+      return weeks + (featureWeeks[featureId] || 0);
+    }, baseWeeks);
+
+    // Redondear al medio mes más cercano (0.5, 1, 1.5, etc.)
+    return Math.ceil(totalWeeks * 2) / 2;
   };
 
   const totalPrice = calculateTotal();
@@ -117,42 +221,74 @@ export default function ProjectQuoteCalculator() {
                 <CardTitle className="text-xl sm:text-2xl">Selecciona tus funcionalidades</CardTitle>
               </CardHeader>
               <CardContent className="p-0 sm:p-2 md:p-4">
-                <div className="space-y-3 sm:space-y-4">
-                  {features.map((feature) => (
-                    <div key={feature.id} className="space-y-2">
-                      <div className="flex items-start space-x-2 sm:space-x-3 p-3 sm:p-4 rounded-lg border hover:bg-gray-50 transition-colors">
-                      <Checkbox
-                        id={feature.id}
-                        checked={selectedFeatures.includes(feature.id)}
-                        onCheckedChange={() => toggleFeature(feature.id)}
-                        disabled={feature.required}
-                        className="mt-1"
-                      />
-                      <div className="flex-1 space-y-1">
-                        <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-2">
-                          <label
-                            htmlFor={feature.id}
-                            className="text-base sm:text-lg font-semibold cursor-pointer"
-                          >
-                            {feature.name}
-                          </label>
-                          {feature.required && (
-                            <Badge variant="outline" className="text-xs w-fit">
-                              Obligatorio
-                            </Badge>
-                          )}
-                        </div>
-                        <p className="text-gray-600 text-sm">{feature.description}</p>
-                        <p className="text-blue-600 font-semibold text-sm sm:text-base">
-                          {feature.required 
-                            ? `$${feature.price.toLocaleString('en-US')} USD` 
-                            : `+$${feature.price.toLocaleString('en-US')} USD`
-                          }
-                        </p>
-                      </div>
-                      </div>
+                <div className="space-y-6">
+                  {/* Sección de Sistema */}
+                  <div className="space-y-3">
+                    <h3 className="text-lg font-semibold text-gray-800 border-b pb-2">Sistema Principal</h3>
+                    {features
+                      .filter(f => f.category === 'sistema')
+                      .map((feature) => (
+                        <FeatureCheckbox 
+                          key={feature.id}
+                          feature={feature}
+                          selectedFeatures={selectedFeatures}
+                          onToggle={toggleFeature}
+                        />
+                      ))}
+                  </div>
+
+                  {/* Sección de Web */}
+                  <div className="space-y-3">
+                    <h3 className="text-lg font-semibold text-gray-800 border-b pb-2">Sitio Web</h3>
+                    {features
+                      .filter(f => f.category === 'web')
+                      .map((feature) => (
+                        <FeatureCheckbox 
+                          key={feature.id}
+                          feature={feature}
+                          selectedFeatures={selectedFeatures}
+                          onToggle={toggleFeature}
+                        />
+                      ))}
+                  </div>
+
+                  {/* Sección de Comunicación */}
+                  <div className="space-y-3">
+                    <h3 className="text-lg font-semibold text-gray-800 border-b pb-2">Comunicación</h3>
+                    {features
+                      .filter(f => f.category === 'comunicacion')
+                      .map((feature) => (
+                        <FeatureCheckbox 
+                          key={feature.id}
+                          feature={feature}
+                          selectedFeatures={selectedFeatures}
+                          onToggle={toggleFeature}
+                        />
+                      ))}
+                  </div>
+
+                  {/* Sección de Marketing Digital */}
+                  <div className="space-y-3">
+                    <div className="flex items-center gap-2">
+                      <h3 className="text-lg font-semibold text-gray-800 border-b pb-2">Marketing Digital</h3>
+                      <Badge variant="outline" className="text-xs bg-green-50 text-green-700 border-green-200">
+                        Recomendado
+                      </Badge>
                     </div>
-                  ))}
+                    {features
+                      .filter(f => f.category === 'marketing' || f.category === 'analitica')
+                      .map((feature) => (
+                        <FeatureCheckbox 
+                          key={feature.id}
+                          feature={feature}
+                          selectedFeatures={selectedFeatures}
+                          onToggle={toggleFeature}
+                        />
+                      ))}
+                    <p className="text-xs text-gray-500 mt-2">
+                      * El plan de marketing incluye estrategia, configuración inicial y 1 mes de gestión básica.
+                    </p>
+                  </div>
                 </div>
               </CardContent>
             </Card>
@@ -231,8 +367,80 @@ export default function ProjectQuoteCalculator() {
                   </a>
                 </Button>
 
-                <p className="text-xs text-gray-500 text-center px-2">
-                  * Los precios son estimados. Cotización final tras análisis detallado.
+                {/* Sección de Justificación de la Inversión */}
+                <div className="mt-6 p-4 bg-blue-50 rounded-lg border border-blue-100">
+                  <h3 className="font-semibold text-blue-800 mb-3 text-center">¿Por qué es una buena inversión?</h3>
+                  <ul className="space-y-3 text-sm text-gray-700">
+                    <li className="flex items-start">
+                      <CheckCircle className="h-5 w-5 text-green-500 mr-2 mt-0.5 flex-shrink-0" />
+                      <div>
+                        <strong>Retorno de Inversión (ROI):</strong>
+                        <p className="text-gray-600">Sistemas similares han generado ahorros de hasta 40% en costos operativos y aumentos del 30% en eficiencia.</p>
+                      </div>
+                    </li>
+                    <li className="flex items-start">
+                      <Clock className="h-5 w-5 text-blue-500 mr-2 mt-0.5 flex-shrink-0" />
+                      <div>
+                        <strong>Tiempo de Desarrollo:</strong>
+                        <p className="text-gray-600">Nuestro equipo especializado garantiza entrega en {estimatedWeeks} semanas con los más altos estándares de calidad.</p>
+                      </div>
+                    </li>
+                    <li className="flex items-start">
+                      <ShieldCheck className="h-5 w-5 text-purple-500 mr-2 mt-0.5 flex-shrink-0" />
+                      <div>
+                        <strong>Soporte Incluido:</strong>
+                        <p className="text-gray-600">3 meses de soporte post-implementación sin costo adicional y garantía de funcionamiento.</p>
+                      </div>
+                    </li>
+                    <li className="flex items-start">
+                      <TrendingUp className="h-5 w-5 text-green-600 mr-2 mt-0.5 flex-shrink-0" />
+                      <div>
+                        <strong>Escalabilidad:</strong>
+                        <p className="text-gray-600">Solución diseñada para crecer con su negocio, sin costos ocultos ni limitaciones técnicas.</p>
+                      </div>
+                    </li>
+                  </ul>
+                </div>
+
+                {/* Desglose de Tiempos */}
+                <div className="mt-4 p-4 bg-gray-50 rounded-lg border border-gray-200">
+                  <h4 className="font-semibold text-gray-800 mb-2">Tiempo estimado por módulo:</h4>
+                  <ul className="space-y-2 text-sm">
+                    {selectedFeatures.map(featureId => {
+                      const feature = features.find(f => f.id === featureId);
+                      const featureIcons: Record<string, JSX.Element> = {
+                        tracking: <MapPin className="h-4 w-4 mr-2" />,
+                        quoter: <FileText className="h-4 w-4 mr-2" />,
+                        landing: <LayoutDashboard className="h-4 w-4 mr-2" />,
+                        admin: <LayoutDashboard className="h-4 w-4 mr-2" />,
+                        whatsapp: <MessageSquare className="h-4 w-4 mr-2" />
+                      };
+                      const featureWeeks: Record<string, number> = {
+                        tracking: 4,
+                        quoter: 2,
+                        landing: 1,
+                        admin: 3,
+                        whatsapp: 1.5
+                      };
+                      
+                      return (
+                        <li key={featureId} className="flex items-center text-gray-700">
+                          {featureIcons[featureId]}
+                          <span className="flex-1">{feature?.name}</span>
+                          <span className="text-blue-600 font-medium">{featureWeeks[featureId]} semanas</span>
+                        </li>
+                      );
+                    })}
+                    <li className="flex items-center text-gray-700 pt-2 border-t border-gray-200 mt-2">
+                      <Clock className="h-4 w-4 mr-2 text-blue-500" />
+                      <span className="flex-1 font-medium">Tiempo total estimado</span>
+                      <span className="text-blue-600 font-bold">{estimatedWeeks} semanas</span>
+                    </li>
+                  </ul>
+                </div>
+
+                <p className="text-xs text-gray-500 text-center px-2 mt-4">
+                  * Los precios y plazos son estimados. Cotización final tras análisis detallado.
                 </p>
               </CardContent>
             </Card>

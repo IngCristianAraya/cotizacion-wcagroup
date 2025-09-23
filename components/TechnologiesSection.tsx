@@ -3,35 +3,51 @@ import { Card, CardContent } from '@/components/ui/card'
 import { Code, Zap, Shield, Smartphone } from 'lucide-react'
 
 const technologies = [
-  { name: 'Next.js 14', category: 'framework' },
-  { name: 'TypeScript', category: 'language' },
-  { name: 'Tailwind CSS', category: 'styling' },
-  { name: 'Firebase', category: 'backend' },
-  { name: 'Vercel', category: 'deployment' },
-  { name: 'shadcn/ui', category: 'components' },
-  { name: 'Framer Motion', category: 'animations' }
+  // Frontend
+  { name: 'Next.js 15', category: 'Frontend' },
+  { name: 'React 19', category: 'Biblioteca' },
+  { name: 'TypeScript 5', category: 'Lenguaje' },
+  { name: 'Tailwind CSS 3.4', category: 'Estilos' },
+  
+  // Backend & Data
+  { name: 'Node.js 20', category: 'Backend' },
+  { name: 'PostgreSQL', category: 'Base de Datos' },
+  { name: 'Prisma', category: 'ORM' },
+  { name: 'tRPC', category: 'API' },
+  
+  // UI & Components
+  { name: 'shadcn/ui', category: 'Componentes' },
+  { name: 'Framer Motion', category: 'Animaciones' },
+  { name: 'React Hook Form', category: 'Formularios' },
+  { name: 'Zod', category: 'Validación' },
+  
+  // Deployment & DevOps
+  { name: 'Docker', category: 'Contenedores' },
+  { name: 'GitHub Actions', category: 'Automatización' },
+  { name: 'Vercel', category: 'Despliegue' },
+  { name: 'AWS S3', category: 'Almacenamiento' }
 ];
 
 const benefits = [
   {
     icon: <Zap className="h-8 w-8 text-yellow-500" />,
-    title: 'Rendimiento extremo',
-    description: 'Carga en menos de 2 segundos, optimización automática'
+    title: 'Rendimiento Óptimo',
+    description: 'Carga ultrarrápida con renderizado del lado del servidor y generación de sitios estáticos'
   },
   {
     icon: <Shield className="h-8 w-8 text-green-500" />,
-    title: 'Seguridad empresarial',
-    description: 'Arquitectura moderna con las mejores prácticas de seguridad'
+    title: 'Seguridad Avanzada',
+    description: 'Protección contra amenazas y manejo seguro de datos sensibles'
   },
   {
     icon: <Smartphone className="h-8 w-8 text-blue-500" />,
-    title: '100% responsive',
-    description: 'Funciona perfectamente en todos los dispositivos'
+    title: 'Diseño Adaptativo',
+    description: 'Se ve y funciona perfecto en cualquier dispositivo móvil, tableta o computadora'
   },
   {
     icon: <Code className="h-8 w-8 text-purple-500" />,
-    title: 'Código mantenible',
-    description: 'Arquitectura escalable preparada para el crecimiento'
+    title: 'Código de Calidad',
+    description: 'Desarrollo profesional con estándares altos y documentación completa'
   }
 ];
 
@@ -41,23 +57,43 @@ export default function TechnologiesSection() {
       <div className="max-w-6xl mx-auto px-4">
         <div className="text-center mb-16">
           <h2 className="text-4xl font-bold mb-4">
-            Tecnologías que uso
+            Nuestras Tecnologías
           </h2>
           <p className="text-xl text-gray-300 max-w-3xl mx-auto">
-            Stack moderno y confiable para crear sistemas que realmente escalan con tu negocio.
+            Utilizamos las herramientas más modernas y confiables para crear soluciones web rápidas, seguras y fáciles de mantener.
           </p>
         </div>
 
-        <div className="flex flex-wrap justify-center gap-3 mb-16">
+        <div className="mb-12">
+          <h3 className="text-2xl font-semibold text-center mb-6">Categorías Principales</h3>
+          <div className="flex flex-wrap justify-center gap-3 mb-8">
+            {Array.from(new Set(technologies.map(t => t.category))).map((category, idx) => (
+              <Badge 
+                key={idx}
+                variant="outline"
+                className="px-4 py-1.5 text-sm font-medium bg-gray-800/50 text-gray-200 border-gray-700 hover:bg-gray-700/50 transition-colors"
+              >
+                {category.charAt(0).toUpperCase() + category.slice(1)}
+              </Badge>
+            ))}
+          </div>
+          
+          <h3 className="text-2xl font-semibold text-center mb-6">Tecnologías Clave</h3>
+          <div className="flex flex-wrap justify-center gap-3 mb-16">
           {technologies.map((tech, index) => (
             <Badge
               key={index}
-              variant="secondary"
-              className="px-4 py-2 text-sm font-medium bg-gray-800 text-gray-200 hover:bg-gray-700 transition-colors"
+              variant="outline"
+              className="px-4 py-1.5 text-sm font-medium bg-gray-800/50 text-gray-200 border-gray-700 hover:bg-gray-700/50 transition-colors group"
+              data-category={tech.category}
             >
               {tech.name}
+              <span className="ml-1.5 px-1.5 py-0.5 text-xs rounded-full bg-gray-700/50 text-gray-300 group-hover:bg-gray-600/50 transition-colors">
+                {tech.category}
+              </span>
             </Badge>
           ))}
+        </div>
         </div>
 
         <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">

@@ -18,6 +18,22 @@ import {
   MessageSquare 
 } from 'lucide-react';
 import { FeatureCheckbox } from './FeatureCheckbox';
+import { RoiBreakdown } from './RoiBreakdown';
+
+// Constantes para el cálculo de ROI
+const MONTHLY_CLIENTS = 10;
+const MONTHLY_SHIPMENTS = 15; // 1.5 envíos por cliente
+const AVERAGE_ORDER_VALUE = 1300; // USD
+const PROFIT_MARGIN = 0.3; // 30%
+
+interface RoiImpact {
+  clientRetentionIncrease?: number; // % de aumento en retención de clientes
+  orderValueIncrease?: number; // % de aumento en valor promedio de pedido
+  conversionRateIncrease?: number; // % de aumento en tasa de conversión
+  costReduction?: number; // Reducción de costos operativos (USD/mes)
+  timeSavings?: number; // Horas ahorradas por mes
+  timeValue?: number; // Valor monetario del tiempo ahorrado (USD/hora)
+}
 
 interface Feature {
   id: string;
@@ -28,6 +44,7 @@ interface Feature {
   description: string;
   category: 'sistema' | 'web' | 'comunicacion' | 'marketing' | 'analitica';
   requires?: string[];
+  roiImpact: RoiImpact;
 }
 
 const features: Feature[] = [
@@ -37,35 +54,65 @@ const features: Feature[] = [
     price: 2500,
     required: true,
     description: 'Seguimiento en tiempo real con mapa interactivo, historial de rutas y notificaciones de estado',
-    category: 'sistema'
+    category: 'sistema',
+    roiImpact: {
+      clientRetentionIncrease: 0.15,  // 15% más de retención
+      costReduction: 800,            // Ahorro en seguimiento manual
+      timeSavings: 20,               // Horas ahorradas al mes
+      timeValue: 15                  // Valor por hora del personal
+    }
   },
   {
     id: 'quoter',
     name: 'Cotizador Interactivo',
     price: 1800,
     description: 'Sistema de cotizaciones personalizado con generación de PDF y envío automático por correo',
-    category: 'sistema'
+    category: 'sistema',
+    roiImpact: {
+      conversionRateIncrease: 0.25,   // 25% más de conversiones
+      timeSavings: 15,               // Horas ahorradas al mes
+      timeValue: 15,                 // Valor por hora del personal
+      orderValueIncrease: 0.10       // 10% de aumento en valor promedio
+    }
   },
   {
     id: 'landing',
-    name: 'Landing Page Corporativa',
+    name: 'Landing Page',
     price: 1200,
-    description: 'Diseño profesional, optimizado para conversiones y con integración de formularios de contacto',
-    category: 'web'
+    description: 'Diseño y desarrollo de página de aterrizaje con formulario de contacto y CTA',
+    category: 'web',
+    roiImpact: {
+      conversionRateIncrease: 0.20,   // 20% más de conversiones
+      clientRetentionIncrease: 0.10,  // 10% más de retención
+      timeSavings: 10,               // Horas ahorradas al mes
+      timeValue: 15                  // Valor por hora del personal
+    }
   },
   {
     id: 'admin',
     name: 'Panel de Administración',
     price: 3000,
-    description: 'Dashboard completo con gestión de usuarios, reportes personalizados y análisis de datos',
-    category: 'sistema'
+    description: 'Panel de control para gestionar clientes, vehículos, rutas y reportes',
+    category: 'sistema',
+    roiImpact: {
+      timeSavings: 40,               // Horas ahorradas al mes
+      timeValue: 15,                 // Valor por hora del personal
+      costReduction: 1000,           // Reducción de costos operativos
+      clientRetentionIncrease: 0.05  // 5% más de retención por mejor servicio
+    }
   },
   {
     id: 'whatsapp',
-    name: 'Notificaciones por WhatsApp',
+    name: 'Notificaciones WhatsApp',
     price: 1000,
-    description: 'Integración con WhatsApp Business para notificaciones automáticas y atención al cliente',
-    category: 'comunicacion'
+    description: 'Integración con WhatsApp para notificaciones de estado y actualizaciones',
+    category: 'comunicacion',
+    roiImpact: {
+      clientRetentionIncrease: 0.20,  // 20% más de retención
+      timeSavings: 10,               // Horas ahorradas al mes
+      timeValue: 15,                 // Valor por hora del personal
+      conversionRateIncrease: 0.15    // 15% más de conversiones
+    }
   },
   // Módulos de Marketing Digital
   {
@@ -74,7 +121,13 @@ const features: Feature[] = [
     price: 800,
     description: 'Estrategia de marketing digital básica con Facebook Ads y Google Ads',
     category: 'marketing',
-    recommended: true
+    recommended: true,
+    roiImpact: {
+      conversionRateIncrease: 0.30,   // 30% más de conversiones
+      clientRetentionIncrease: 0.10,  // 10% más de retención
+      orderValueIncrease: 0.15,       // 15% de aumento en valor promedio
+      costReduction: 300              // Reducción en costos de adquisición
+    }
   },
   {
     id: 'facebook_pixel',
@@ -82,7 +135,12 @@ const features: Feature[] = [
     price: 400,
     description: 'Configuración y seguimiento de conversiones con Facebook Pixel',
     category: 'marketing',
-    requires: ['marketing_basico']
+    requires: ['marketing_basico'],
+    roiImpact: {
+      conversionRateIncrease: 0.15,   // 15% más de conversiones
+      costReduction: 200,            // Reducción en costos de adquisición
+      orderValueIncrease: 0.10       // 10% de aumento en valor promedio
+    }
   },
   {
     id: 'google_analytics',
@@ -90,21 +148,40 @@ const features: Feature[] = [
     price: 300,
     description: 'Configuración básica de GA4 con seguimiento de eventos principales',
     category: 'analitica',
-    recommended: true
+    recommended: true,
+    roiImpact: {
+      conversionRateIncrease: 0.10,   // 10% más de conversiones
+      clientRetentionIncrease: 0.05,  // 5% más de retención
+      timeSavings: 5,                // Horas ahorradas al mes
+      timeValue: 15                  // Valor por hora del personal
+    }
   },
   {
     id: 'seo_basico',
     name: 'SEO Básico',
     price: 500,
     description: 'Optimización básica para motores de búsqueda (meta tags, sitemap, velocidad)',
-    category: 'marketing'
+    category: 'marketing',
+    roiImpact: {
+      conversionRateIncrease: 0.15,   // 15% más de conversiones
+      clientRetentionIncrease: 0.05,  // 5% más de retención
+      orderValueIncrease: 0.10,       // 10% de aumento en valor promedio
+      costReduction: 200              // Reducción en costos de adquisición
+    }
   },
   {
     id: 'email_marketing',
     name: 'Email Marketing',
     price: 600,
     description: 'Configuración de campañas básicas de email marketing',
-    category: 'marketing'
+    category: 'marketing',
+    roiImpact: {
+      clientRetentionIncrease: 0.25,  // 25% más de retención
+      conversionRateIncrease: 0.20,   // 20% más de conversiones
+      orderValueIncrease: 0.15,       // 15% de aumento en valor promedio
+      timeSavings: 5,                // Horas ahorradas al mes
+      timeValue: 15                  // Valor por hora del personal
+    }
   }
 ];
 
@@ -442,6 +519,13 @@ export default function ProjectQuoteCalculator() {
                 <p className="text-xs text-gray-500 text-center px-2 mt-4">
                   * Los precios y plazos son estimados. Cotización final tras análisis detallado.
                 </p>
+                
+                {/* ROI Breakdown Section */}
+                <RoiBreakdown 
+                  selectedFeatures={selectedFeatures}
+                  totalPrice={totalPrice}
+                />
+                
               </CardContent>
             </Card>
           </div>

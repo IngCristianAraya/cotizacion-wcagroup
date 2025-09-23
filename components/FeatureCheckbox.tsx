@@ -21,14 +21,29 @@ export function FeatureCheckbox({ feature, selectedFeatures, onToggle }: Feature
 
   return (
     <div className="space-y-2">
-      <div className={`flex items-start space-x-2 sm:space-x-3 p-3 sm:p-4 rounded-lg border hover:bg-gray-50 transition-colors ${isDisabled ? 'bg-gray-50' : ''}`}>
-        <Checkbox
-          id={feature.id}
-          checked={isChecked}
-          onCheckedChange={() => onToggle(feature.id)}
-          disabled={isDisabled}
-          className="mt-1"
-        />
+      <div 
+        onClick={() => !isDisabled && onToggle(feature.id)}
+        className={`flex items-start space-x-2 sm:space-x-3 p-4 sm:p-4 rounded-lg border hover:bg-gray-50 transition-colors ${isDisabled ? 'bg-gray-50' : 'cursor-pointer'}`}
+      >
+        <div className="mt-1">
+          <Checkbox
+            id={feature.id}
+            checked={isChecked}
+            onCheckedChange={() => {
+              if (!isDisabled) {
+                onToggle(feature.id);
+              }
+            }}
+            onClick={(e) => {
+              e.stopPropagation();
+              if (isDisabled) {
+                e.preventDefault();
+              }
+            }}
+            disabled={isDisabled}
+            className="h-5 w-5"
+          />
+        </div>
         <div className="flex-1 space-y-1">
           <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-2">
             <label
@@ -49,7 +64,7 @@ export function FeatureCheckbox({ feature, selectedFeatures, onToggle }: Feature
             )}
           </div>
           <p className="text-gray-600 text-sm">{feature.description}</p>
-          <p className="text-blue-600 font-semibold text-sm sm:text-base">
+          <p className="text-blue-600 font-semibold text-sm sm:text-base mt-2">
             {feature.required 
               ? `$${feature.price.toLocaleString('en-US')} USD` 
               : `+$${feature.price.toLocaleString('en-US')} USD`
